@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 19: Cooling Tower Drift Dispersion &amp; Plume CFD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #1a1a1a;
+            background: #f8f9fa;
+            line-height: 1.7;
+        }
+
+        header {
+            background: linear-gradient(135deg, #133D6E 0%, #0A2546 100%);
+            color: white;
+            padding: 60px 40px;
+        }
+
+        header .breadcrumb {
+            margin-bottom: 20px;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+
+        header .breadcrumb a {
+            color: white;
+            text-decoration: none;
+        }
+
+        header h1 {
+            font-size: 2.4em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 50px 40px;
+        }
+
+        section {
+            background: white;
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #133D6E;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3D6FAB;
+        }
+
+        h3 {
+            color: #0A2546;
+            font-size: 1.2em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        strong {
+            color: #0A2546;
+            font-weight: 600;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f0f4fa 0%, #e8ecf4 100%);
+            padding: 25px;
+            border-left: 4px solid #133D6E;
+            border-radius: 4px;
+        }
+
+        .metric-label {
+            font-size: 0.85em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 1.8em;
+            color: #133D6E;
+            font-weight: 700;
+        }
+
+        .metric-unit {
+            font-size: 0.9em;
+            color: #999;
+            margin-left: 5px;
+        }
+
+        .finding {
+            background: #f0f4fa;
+            border-left: 4px solid #133D6E;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .specs {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 4px;
+            margin: 20px 0;
+            border: 1px solid #e0e0e0;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .spec-item:last-child {
+            border-bottom: none;
+        }
+
+        .spec-label {
+            font-weight: 600;
+            color: #0A2546;
+        }
+
+        .spec-value {
+            color: #666;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .comparison-table th {
+            background: #133D6E;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .jet-diagram {
+            background: white;
+            padding: 30px;
+            border-radius: 4px;
+            margin: 25px 0;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .jet-diagram h4 {
+            color: #133D6E;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .visualization {
+            background: white;
+            padding: 30px;
+            border-radius: 4px;
+            margin: 25px 0;
+            border: 1px solid #e0e0e0;
+        }
+
+        .visualization h4 {
+            color: #133D6E;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .visualization img {
+            width: 100%;
+            display: block;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .visualization .caption {
+            font-size: 0.85em;
+            color: #777;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        .img-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .img-grid .visualization {
+            margin: 0;
+        }
+
+        .hero-image {
+            width: 100%;
+            max-height: 360px;
+            object-fit: cover;
+            object-position: center 60%;
+            display: block;
+            border-bottom: 4px solid #3D6FAB;
+        }
+
+        @media (max-width: 768px) {
+            .img-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 40px;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        footer a {
+            color: #3D6FAB;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            section {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- topnav -->
+    <nav style="position:sticky; top:0; z-index:1000; background:#ffffff; border-bottom:1px solid #e0e6ed; padding:12px 40px; box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+        <a href="index.html" style="color:#133D6E; text-decoration:none; font-weight:600; font-size:0.95em;">← Back to Portfolio</a>
+    </nav>
+    <header>
+        <div class="breadcrumb">
+            <a href="index.html">Portfolio</a> / Project 19
+        </div>
+        <h1>Cooling Tower Drift Dispersion &amp; Plume CFD</h1>
+        <p>Lagrangian Particle Tracking | Atmospheric Boundary Layer | Species Transport</p>
+    </header>
+
+    <img src="assets/drift_cover_conc_head.jpg" alt="Droplet concentration contour at breathing height downwind of a cooling tower" class="hero-image">
+
+    <div class="container">
+
+        <!-- EXECUTIVE SUMMARY -->
+        <section>
+            <h2>Executive Summary</h2>
+            <p>
+                A consulting CFD study of where the drift droplets from an induced-draft evaporative cooling tower
+                travel once they leave the fan. Drift — the fine water droplets carried out of the tower by the fan
+                air — is the recognised airborne transport route from evaporative cooling equipment, so the client
+                needed the droplet trajectories, the concentration field around the building and the deposition
+                footprint for an exposure assessment at a hotel site in the western United States.
+            </p>
+            <p>
+                The work ran end to end: simplified site CAD in CATIA V5, a mesh built to a strict cell budget, a neutral
+                atmospheric boundary layer in ANSYS Fluent, the tower exhaust state derived from an energy balance,
+                then 10 µm droplets released at the fan and tracked with the discrete phase model and a discrete
+                random walk. The droplet field was cross-checked against an independent Eulerian species tracer,
+                and the deliverable was a 35-page report written for a non-CFD reader.
+            </p>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Mesh Cells</div>
+                    <div class="metric-value">1.58M<span class="metric-unit">elements</span></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Droplet Release</div>
+                    <div class="metric-value">780M/s<span class="metric-unit">tracked</span></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">1 % Dilution Distance</div>
+                    <div class="metric-value">84<span class="metric-unit">m</span></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Still Airborne at 1 km</div>
+                    <div class="metric-value">73.5<span class="metric-unit">%</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM -->
+        <section>
+            <h2>Problem Statement &amp; Physics</h2>
+
+            <h3>Objective</h3>
+            <p>
+                Predict, for one agreed weather condition, where 10 µm drift droplets go after leaving the fan: the
+                trajectories, the concentration at breathing height and on a vertical slice, the distances at which
+                the concentration falls to 10 % and 1 % of the fan-exit value, and how much deposits on the ground,
+                the building and the surrounding trees.
+            </p>
+
+            <h3>Why This Is Not a Settling Problem</h3>
+            <p>
+                A 10 µm water droplet has a terminal velocity of 2.96 mm/s and a response time of 0.30 ms, so its
+                Stokes number in the atmospheric surface layer is effectively zero: it follows the air. Gravity
+                never removes it over the distances of interest — falling from 50 m would take 4.6 hours, roughly
+                65 km at this wind speed. Deposition is therefore controlled entirely by turbulent transport to the
+                ground, and the governing question becomes where the building wake puts the plume, not how fast the
+                droplets fall.
+            </p>
+
+            <div class="specs">
+                <div class="spec-item">
+                    <span class="spec-label">Tower Type</span>
+                    <span class="spec-value">Single-cell induced-draft evaporative cooling tower</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Fan Air Flow</span>
+                    <span class="spec-value">23.31 m³/s (49,400 CFM), fan ring 2.13 m diameter at 8.53 m AGL</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Circulating Water</span>
+                    <span class="spec-value">40.74 kg/s, 35.0 → 29.4 °C (95 → 85 °F)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Heat Rejected</span>
+                    <span class="spec-value">947 kW (from the water-side energy balance)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Drift Rate</span>
+                    <span class="spec-value">0.001 % of circulating water = 4.07 × 10⁻⁴ kg/s (manufacturer guarantee)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Wind Case</span>
+                    <span class="spec-value">5.81 m/s at 10 m from 200°, neutral stability, 26.7 °C, 45 % RH</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Site Obstacles</span>
+                    <span class="spec-value">Two- to three-storey building, open-top tower enclosure, two 15 m tree belts</span>
+                </div>
+            </div>
+
+            <h3>Exhaust State from an Energy Balance</h3>
+            <p>
+                The manufacturer publishes no exhaust condition, so it was derived. The water gives up
+                <strong>947 kW</strong> to the air stream; imposing saturation at the exit and solving the moist-air
+                enthalpy balance iteratively gives <strong>300.74 K and a water-vapour mass fraction of
+                0.02298</strong>. The balance also fixes the evaporation rate (0.36 kg/s), which is why the fan
+                discharges 26.99 kg/s while the louvres draw 26.63 kg/s. The exhaust is ~1 % lighter than ambient,
+                so the plume is weakly buoyant.
+            </p>
+
+            <div class="img-grid">
+                <div class="visualization">
+                    <h4>Simplified Site Model (CATIA V5)</h4>
+                    <img src="assets/drift_cad_site.jpg" alt="Simplified CAD site model with building and tree belts">
+                    <p class="caption">Buildings reduced to massing blocks with their roof forms; tree belts as canopy-outline blocks, meshed as porous zones rather than solids.</p>
+                </div>
+                <div class="visualization">
+                    <h4>Tower Idealisation for CFD</h4>
+                    <img src="assets/drift_cad_tower.jpg" alt="Simplified cooling tower with fan ring, hub and louvre panels">
+                    <p class="caption">The tower internals are not modelled: only what enters (louvre panels) and what leaves (fan annulus, solid hub) matters to the external plume.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODEL -->
+        <section>
+            <h2>Domain &amp; Mesh</h2>
+            <p>
+                The domain is aligned with the wind so the inlet plane is normal to it: 1,300 × 600 × 200 m, starting
+                200 m upwind and extending 1,100 m downwind. The hard constraint was a strict cell budget of about 1.6 million,
+                which meant resolution had to be bought rather than spent: three bodies of influence (site, near
+                plume, far plume) concentrate small cells where gradients are steep, while cells grow freely in the
+                far field.
+            </p>
+
+            <div class="specs">
+                <div class="spec-item">
+                    <span class="spec-label">Final Mesh</span>
+                    <span class="spec-value">1,577,239 cells / 309,718 nodes / 3,222,778 faces</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Quality</span>
+                    <span class="spec-value">Min orthogonal quality 0.081, max skewness 0.91</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Refinement Strategy</span>
+                    <span class="spec-value">Three nested bodies of influence following the plume centreline</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Fan Exit Refinement</span>
+                    <span class="spec-value">Re-meshed for the DPM stage — every exit face is also a droplet release point</span>
+                </div>
+            </div>
+
+            <div class="finding">
+                <strong>✓ Meshing Decision Driven by the Particle Model</strong>
+                <p>
+                    In the first airflow mesh the fan annulus carried only 30 faces. That is adequate for a momentum
+                    jet but not for a surface injection, because the DPM seeds one parcel stream per face — 30 faces
+                    means 30 release points. Refining the annulus changed its meshed area to 3.328 m², so the exit
+                    velocity was recomputed from the <em>meshed</em> area (7.005 m/s) rather than the nominal one, to
+                    keep the mass flow exactly at the catalogue value.
+                </p>
+            </div>
+
+            <div class="visualization">
+                <h4>Computational Domain and Refinement Regions</h4>
+                <img src="assets/drift_domain_mesh.jpg" alt="Computational domain with nested refinement boxes around the site and plume">
+                <p class="caption">Outer domain with the site box and two plume boxes. Alignment with the wind direction keeps the plume inside the refined regions for its full 1.1 km.</p>
+            </div>
+        </section>
+
+        <!-- METHODOLOGY -->
+        <section>
+            <h2>CFD Methodology</h2>
+
+            <h3>Solver Configuration</h3>
+            <div class="specs">
+                <div class="spec-item">
+                    <span class="spec-label">Solver</span>
+                    <span class="spec-value">Pressure-based coupled, steady, pseudo-transient</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Turbulence</span>
+                    <span class="spec-value">SST k-ω with production limiter; viscosity-ratio limit raised to 10⁷</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Species</span>
+                    <span class="spec-value">H₂O–air mixture transport, Sc<sub>t</sub> = 0.7, incompressible ideal gas</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Discretisation</span>
+                    <span class="spec-value">PRESTO! pressure, second-order upwind, least-squares cell-based gradients</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Buoyancy</span>
+                    <span class="spec-value">Gravity on with specified operating density, so only density differences drive flow</span>
+                </div>
+            </div>
+
+            <h3>Atmospheric Boundary Layer Inlet</h3>
+            <p>
+                A neutral equilibrium ABL was imposed using the Richards &amp; Hoxey formulation as named
+                expressions, with the friction velocity derived from the reference wind
+                (u* = 0.5163 m/s, z₀ = 0.1 m). Keeping the profile in equilibrium along a 1.3 km fetch requires three
+                consistent pieces, not just the inlet:
+            </p>
+            <div class="specs">
+                <div class="spec-item">
+                    <span class="spec-label">Inlet Profile</span>
+                    <span class="spec-value">U(z) = (u*/κ) ln((z+z₀)/z₀), k = u*²/√C<sub>µ</sub>, ω = u*/(√C<sub>µ</sub> κ (z+z₀))</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Top Boundary</span>
+                    <span class="spec-value">Specified shear wall, τ = ρu*² = 0.312 Pa, resolved into wind-aligned components</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Ground Wall Function</span>
+                    <span class="spec-value">Sand-grain roughness k<sub>s</sub> = 9.793 z₀/C<sub>s</sub> = 0.979 m, C<sub>s</sub> = 1</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Tree Canopies</span>
+                    <span class="spec-value">Porous zones, C₂ = 2 C<sub>d</sub> LAD = 0.4 m⁻¹, porosity 0.98</span>
+                </div>
+            </div>
+
+            <h3>Discrete Phase Model</h3>
+            <div class="specs">
+                <div class="spec-item">
+                    <span class="spec-label">Injection</span>
+                    <span class="spec-value">Surface injection on the fan annulus, uniform 10 µm, flow scaled by face area</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Turbulent Dispersion</span>
+                    <span class="spec-value">Discrete random walk, random eddy lifetime, 100 tries per release point</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Coupling</span>
+                    <span class="spec-value">Two-way enabled to store concentration and accretion fields; loading is negligible</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Fates</span>
+                    <span class="spec-value">Trap on ground, building and enclosure; escape at domain boundaries; reflect at symmetry</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Evaporation</span>
+                    <span class="spec-value">Deliberately disabled — see note below</span>
+                </div>
+            </div>
+
+            <div class="finding">
+                <strong>⚠ Modelling Judgement: Evaporation Left Off On Purpose</strong>
+                <p>
+                    At 26.7 °C and 45 % RH a pure-water 10 µm droplet would evaporate in about 0.1 s. Real drift is
+                    not pure water: it carries the dissolved solids of the circulating water and dries to a residual
+                    nucleus of roughly 1 µm, which disperses at least as readily as the parent droplet. Allowing
+                    evaporation would have deleted the particles from the solution within a few metres of the fan
+                    and under-predicted downwind transport. Freezing the diameter is the conservative choice and
+                    preserves particle count along the trajectory.
+                </p>
+            </div>
+        </section>
+
+        <!-- VERIFICATION -->
+        <section>
+            <h2>Verification</h2>
+            <p>
+                Four checks were run before any result was interpreted: inlet-profile persistence, convergence,
+                tower mass flows and global mass conservation.
+            </p>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Check</th>
+                        <th>Target</th>
+                        <th>Achieved</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ABL profile 1 km downwind</td>
+                        <td>Match inlet log law</td>
+                        <td>Within ~5 % from ground to 150 m</td>
+                    </tr>
+                    <tr>
+                        <td>Fan mass flow</td>
+                        <td>26.99 kg/s</td>
+                        <td>26.99 kg/s</td>
+                    </tr>
+                    <tr>
+                        <td>Louvre intake</td>
+                        <td>26.63 kg/s</td>
+                        <td>26.62 kg/s</td>
+                    </tr>
+                    <tr>
+                        <td>Net domain mass imbalance</td>
+                        <td>≈ 0</td>
+                        <td>−0.05 kg/s of 1.2 × 10⁶ kg/s throughput</td>
+                    </tr>
+                    <tr>
+                        <td>Monitored point values</td>
+                        <td>Stationary</td>
+                        <td>Flat over the final 200 of 1,133 iterations</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="finding">
+                <strong>✓ Boundary Condition Corrected After the First Run</strong>
+                <p>
+                    In the first set-up the louvres were a mass-flow outlet, and the converged intake drifted 9.5 %
+                    above target because the solver trades mass flow against the local pressure field. Switching to
+                    a velocity inlet with a prescribed outward normal velocity (−2.282 m/s from the meshed louvre
+                    area) pinned the intake to within 0.04 % of the design value, and closed the tower mass balance
+                    against the fan discharge.
+                </p>
+            </div>
+
+            <div class="visualization">
+                <h4>Inlet Profile Persistence</h4>
+                <img src="assets/drift_wind_profile.jpg" alt="Computed wind speed profile compared with the target log law">
+                <p class="caption">Vertical velocity profile extracted 1 km downwind of the tower against the imposed log law. Agreement to 150 m confirms the ABL is in equilibrium rather than decaying along the fetch; departure in the top 25 m is a known artefact of the shear-wall top boundary on coarse cells.</p>
+            </div>
+        </section>
+
+        <!-- PLUME RESULTS -->
+        <section>
+            <h2>Airflow &amp; Plume Results</h2>
+            <p>
+                The excess water vapour discharged by the fan is a passive marker of the exhaust, so a normalised
+                plume fraction φ = (Y − Y<sub>ambient</sub>)/(Y<sub>exit</sub> − Y<sub>ambient</sub>) was defined as a
+                custom field function: φ = 1 at the fan, 0 in clean air.
+            </p>
+            <p>
+                The dominant feature is the wake. The tower sits in the shelter of the building and the tree belts,
+                so the exhaust is discharged into low-momentum, highly turbulent air. The jet bends over within a
+                few metres, and the wake drags the lower plume edge down so that it reaches 1.5 m
+                <strong>40–45 m downwind</strong>. The ground-level maximum therefore occurs well away from the
+                tower, not beneath it.
+            </p>
+
+            <div class="img-grid">
+                <div class="visualization">
+                    <h4>Plume Footprint at 1.5 m</h4>
+                    <img src="assets/drift_plume_head.jpg" alt="Plume fraction contour at breathing height">
+                    <p class="caption">Plume fraction at breathing height, logarithmic scale. Peak value at head height is 0.29 % of the exhaust concentration, at 88 m downwind, falling to 0.062 % at 1 km.</p>
+                </div>
+                <div class="visualization">
+                    <h4>Droplet Concentration, Vertical Slice</h4>
+                    <img src="assets/drift_conc_side.jpg" alt="Droplet concentration on a vertical slice along the wind">
+                    <p class="caption">Vertical slice along the wind through the fan. The plume is a ground-attached layer that deepens with distance, with its maximum staying at ground level for the full domain.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DPM RESULTS -->
+        <section>
+            <h2>Droplet Dispersion Results</h2>
+
+            <div class="img-grid">
+                <div class="visualization">
+                    <h4>Trajectories, Side View</h4>
+                    <img src="assets/drift_tracks_side.jpg" alt="Droplet trajectories coloured by residence time, side view">
+                    <p class="caption">Trajectories coloured by residence time. Most droplets cross the domain in 1.5–3 minutes; those entrained into the near-ground layer take up to 9 minutes.</p>
+                </div>
+                <div class="visualization">
+                    <h4>Trajectories, Looking Downwind</h4>
+                    <img src="assets/drift_tracks_top.jpg" alt="Droplet trajectories seen from above and behind the tower">
+                    <p class="caption">The same tracks from behind the tower. Lateral and vertical spreading is turbulent, not gravitational — the bundle widens without dropping.</p>
+                </div>
+            </div>
+
+            <h3>Dilution Along the Plume Centre</h3>
+            <p>
+                Extracting the slice maxima at each downwind station gives the centre-of-plume decay, which is what
+                the client needed for the 10 % and 1 % criteria.
+            </p>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>C/C₀ Threshold</th>
+                        <th>Droplets (DPM)</th>
+                        <th>Exhaust Tracer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>10 %</td><td>19 m (62 ft)</td><td>13 m (43 ft)</td></tr>
+                    <tr><td>5 %</td><td>27 m (89 ft)</td><td>24 m (79 ft)</td></tr>
+                    <tr><td>1 %</td><td>84 m (276 ft)</td><td>68 m (223 ft)</td></tr>
+                    <tr><td>0.5 %</td><td>165 m (540 ft)</td><td>120 m (395 ft)</td></tr>
+                    <tr><td>At 1,000 m</td><td>0.07 %</td><td>0.06 %</td></tr>
+                </tbody>
+            </table>
+
+            <div class="visualization">
+                <h4>Dilution Curves</h4>
+                <img src="assets/drift_dilution_chart.jpg" alt="Log-scale dilution curves for droplets and exhaust tracer at plume centre and head height">
+                <p class="caption">Decay of both phases, at the plume centre and at 1.5 m. The fan-exit droplet concentration is 1.75 × 10⁻⁵ kg/m³, equivalent to 33.4 million droplets per m³.</p>
+            </div>
+
+            <h3>Independent Cross-Check</h3>
+            <p>
+                Because the droplets are effectively tracers, the Lagrangian result can be checked against the
+                Eulerian species field scaled by the fan-exit concentration. The two are independent: different
+                equations, different numerics, different error modes.
+            </p>
+
+            <div class="visualization">
+                <h4>Lagrangian vs Eulerian at Breathing Height</h4>
+                <img src="assets/drift_centreline_chart.jpg" alt="Comparison of DPM and species tracer droplet concentration along the centreline">
+                <p class="caption">Droplets per m³ at 1.5 m along the plume centreline from both methods.</p>
+            </div>
+
+            <div class="finding">
+                <strong>✓ Agreement Within a Factor of Two, With Both Discrepancies Explained</strong>
+                <p>
+                    The methods bracket each other rather than coincide, and the pattern is physically readable.
+                    In the near field (75–150 m) the DPM reads up to 1.9 × the tracer: the random walk disperses
+                    parcels slightly less than the gradient-diffusion model, and it is known to accumulate particles
+                    where turbulence falls off sharply — exactly the wake edge. Beyond 200 m the DPM reads 30–50 %
+                    <em>lower</em>, and here the cause is physical: the trapping wall boundary removes droplets that
+                    the species equation has no mechanism to remove. The true value lies between the two, so the
+                    report tabulates both and carries the higher of the two as the screening value at each distance.
+                </p>
+            </div>
+
+            <h3>Statistical Convergence of the Random Walk</h3>
+            <p>
+                A stochastic model needs its own convergence check. The run was repeated at 20 and 100 tries per
+                release point. The surface fate split moved by less than half a percentage point, confirming the
+                integral quantities were converged, while the centreline concentration profile smoothed markedly
+                beyond 200 m and the near-field spikes dropped from 2.8 × 10⁻⁷ to 1.2 × 10⁻⁷ kg/m³ — identifying
+                those spikes as sampling noise rather than physics.
+            </p>
+
+            <h3>Deposition and Fate</h3>
+            <div class="visualization">
+                <h4>Deposition Footprint</h4>
+                <img src="assets/drift_deposition.jpg" alt="Accretion rate contour showing the deposition footprint on the ground">
+                <p class="caption">Accretion rate on the ground, the ground beneath the tree belts and the building, logarithmic scale. Deposition is densest over the first 200 m, at 0.6–2 × 10⁻⁸ kg/m²s, equivalent to 0.5–2 g of water per m² per day.</p>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Fate</th>
+                        <th>Share of Released Mass</th>
+                        <th>Droplets per Second</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Escaped downwind, still airborne</td><td>73.5 %</td><td>573 million</td></tr>
+                    <tr><td>Deposited on open ground</td><td>23.7 %</td><td>185 million</td></tr>
+                    <tr><td>Deposited beneath tree belts</td><td>1.6 %</td><td>12.5 million</td></tr>
+                    <tr><td>Deposited on the building</td><td>0.98 %</td><td>7.6 million</td></tr>
+                    <tr><td>Re-entrained into the tower louvres</td><td>0.06 %</td><td>0.5 million</td></tr>
+                </tbody>
+            </table>
+
+            <div class="finding">
+                <strong>⚠ Reporting a Bounded Answer Rather Than a False One</strong>
+                <p>
+                    Nearly three quarters of the released mass leaves through the outlet plane, so the trajectories
+                    terminate at the boundary rather than on a surface. The honest statement is that the travel
+                    distance exceeds the 1.1 km modelled — and the physics supports it: with turbulent deposition
+                    slowing as the plume deepens, extrapolating the observed loss rate puts half the mass still
+                    airborne at ~2.5 km. Enlarging the domain would only relocate the boundary, because for these
+                    particles the limiting process is dilution, not fallout.
+                </p>
+            </div>
+        </section>
+
+        <!-- DELIVERY -->
+        <section>
+            <h2>Deliverable &amp; Communication</h2>
+            <p>
+                The client was not a CFD engineer, which shaped the reporting as much as the modelling shaped the
+                results. Every contour was supplied with a conversion table turning kg/m³ into droplets per m³,
+                droplets per litre and percentage of the fan-exit value, so the figures could be read without
+                reference to solver units. Each figure carries a plain-language "what this shows" paragraph, and the
+                limitations section states plainly what the study does not answer — among other things, that droplet
+                counts are not bacterial counts, which requires a water-sample concentration the CFD cannot supply.
+            </p>
+
+            <div class="specs">
+                <div class="spec-item">
+                    <span class="spec-label">Report</span>
+                    <span class="spec-value">35 pages: CAD, mesh, set-up, verification, results, appendix of every calculation</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Structure</span>
+                    <span class="spec-value">Three milestones — site model and inputs, airflow and plume, droplet dispersion</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Reproducibility</span>
+                    <span class="spec-value">All derived boundary values, expressions and solver settings tabulated for re-run</span>
+                </div>
+            </div>
+
+            <div style="background: #e8f5e9; padding: 25px; border-radius: 4px; margin-top: 25px; border-left: 4px solid #2e7d32;">
+                <p style="font-weight: 600; color: #1b5e20; margin-bottom: 10px;">✓ Project Outcomes</p>
+                <ul style="margin-left: 20px; color: #2e7d32;">
+                    <li>Full multiphase dispersion workflow delivered within a 1.6 M-cell budget</li>
+                    <li>Equilibrium neutral ABL maintained to within ~5 % over a 1.3 km fetch</li>
+                    <li>Tower mass flows matched to design values after diagnosing a boundary-condition choice</li>
+                    <li>Lagrangian and Eulerian predictions agreed within a factor of two, with both deviations attributed</li>
+                    <li>Stochastic convergence demonstrated by a 20-try versus 100-try study</li>
+                    <li>Complete fate budget: airborne, ground, vegetation, building and re-entrainment</li>
+                    <li>Results communicated in physical units to a non-specialist client</li>
+                </ul>
+            </div>
+
+            <p style="margin-top: 25px; font-size: 0.9em; color: #666;">
+                <em>Client and site are not identified, and the figures are shown without site-identifying labels.</em>
+            </p>
+        </section>
+
+    </div>
+
+    <footer>
+        <p><strong>Widad Elyamani</strong> — Project 19: Cooling Tower Drift Dispersion &amp; Plume CFD</p>
+        <p><a href="index.html">← Back to Portfolio</a></p>
+        <p style="margin-top: 20px; font-size: 0.9em;">December 2026</p>
+    </footer>
+
+</body>
+</html>
